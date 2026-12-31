@@ -1,0 +1,42 @@
+/* tu_031 0x11d598-0x11d750: medium; mem2 (config/tu_map.tsv) */
+/* Short wrappers around the memory manager in mem.c that fill in a fixed owner number: general blocks, blocks in the
+ * debug heap, temporary blocks, and copies of strings. Sg_GsGetPacket at the end has nothing to do with memory
+ * blocks: it returns the current GS packet pointer. */
+#include "common.h"
+#include "vu0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/menu_to_ext.h"
+void *SgMalloc(s32 a);
+char *SgMallocD(s32 size);
+void SgFree(void *h);
+void *SgReallocD(void *a, s32 b);
+void *SgRealloc(void *a, s32 b);
+
+
+char *Sg_StrDupD(const char *s)
+{
+    return strcpy(SgMallocD(strlen(s) + 1), s);
+}
+
+void Sg_MemSetRtAddr(s32 a);
+
+void *Sg_MemGetTmp(s32 size)
+{
+    MIPS_STORE_RA_T7(&g_SgMemGetTmpRtAddr);
+    Sg_MemSetRtAddr(g_SgMemGetTmpRtAddr);
+    return Sg_MemGet(0, 0, 0xE, size, 0);
+}void Sg_MemFreeTmp(void *a);
+char *Sg_StrDup(const char *s);
+INCLUDE_ASM("build/ee_asm/game/main/mem2", func_001272C0);
+INCLUDE_ASM("build/ee_asm/game/main/mem2", func_001272C8);
+
+
+
+sptr Sg_MemReallocTmp(sptr a, s32 b)
+{
+    return (sptr)Sg_MemRealloc(0, 0xD, (void *)a, b);
+}GsDmaPkt *Sg_GsGetPacket(void);
+

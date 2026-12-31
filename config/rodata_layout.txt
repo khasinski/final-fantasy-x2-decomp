@@ -1,0 +1,500 @@
+piece piece_00482680 0x482680
+jtbl jtbl_00482A70 chunks/chunk_000 0x482a70
+jtbl jtbl_00482C50 chunks/chunk_000 0x482c50
+jtbl jtbl_00482CB0 chunks/chunk_000 0x482cb0
+piece piece_00482CD0 0x482cd0
+jtbl jtbl_00482FA0 chunks/chunk_001 0x482fa0
+piece piece_00482FE0 0x482fe0
+jtbl jtbl_004835C0 chunks/chunk_003 0x4835c0
+jtbl jtbl_004835E0 chunks/chunk_003 0x4835e0
+jtbl jtbl_00483600 chunks/chunk_003 0x483600
+piece piece_00483620 0x483620
+jtbl jtbl_004837B0 chunks/chunk_004 0x4837b0
+piece piece_00483828 0x483828
+jtbl jtbl_004839A0 chunks/chunk_004 0x4839a0
+piece piece_004839B8 0x4839b8
+jtbl jtbl_00483B10 chunks/chunk_005 0x483b10
+piece piece_00483B28 0x483b28
+jtbl jtbl_00484410 chunks/chunk_010 0x484410
+piece piece_00484438 0x484438
+jtbl jtbl_00484640 game/main/sg_filter 0x484640
+jtbl jtbl_00484670 chunks/chunk_013 0x484670
+piece piece_00484688 0x484688
+jtbl jtbl_00484DB0 game/main/mem 0x484db0
+jtbl jtbl_00484DF0 game/main/mem 0x484df0
+piece piece_00484E08 0x484e08
+jtbl jtbl_00485920 chunks/chunk_021 0x485920
+jtbl jtbl_00485940 chunks/chunk_021 0x485940
+jtbl jtbl_00485960 game/atel/atel_cmd_effect 0x485960
+jtbl jtbl_00485980 chunks/chunk_030 0x485980
+jtbl jtbl_004859D0 chunks/chunk_030 0x4859d0
+piece piece_004859F0 0x4859f0
+jtbl jtbl_00485C30 chunks/chunk_035 0x485c30
+piece piece_00485C48 0x485c48
+jtbl jtbl_00485E50 game/atel/atel_actor 0x485e50
+piece piece_00485E70 0x485e70
+jtbl jtbl_00485EF0 game/atel/atel_script 0x485ef0
+jtbl jtbl_00485F10 game/atel/atel_script 0x485f10
+jtbl jtbl_00485F30 game/atel/atel_script 0x485f30
+jtbl jtbl_00485F50 game/atel/atel_script 0x485f50
+jtbl jtbl_00485F70 game/atel/atel_script 0x485f70
+jtbl jtbl_00485F90 game/atel/atel_script 0x485f90
+jtbl jtbl_00485FC0 game/atel/atel_script 0x485fc0
+piece piece_00485FD8 0x485fd8
+jtbl jtbl_00485FE0 game/atel/atel_script 0x485fe0
+jtbl jtbl_00486000 game/atel/atel_script 0x486000
+jtbl jtbl_00486030 game/atel/atel_script 0x486030
+jtbl jtbl_00486050 game/atel/atel_script 0x486050
+jtbl jtbl_004860B0 game/atel/atel_script 0x4860b0
+jtbl jtbl_00486120 game/atel/atel_script 0x486120
+jtbl jtbl_00486170 game/atel/atel_script 0x486170
+jtbl jtbl_00486360 game/atel/atel_ctrl 0x486360
+jtbl jtbl_00486380 game/atel/atel_ctrl 0x486380
+piece piece_00486398 0x486398
+jtbl jtbl_00486430 game/atel/atel_battle 0x486430
+piece piece_00486458 0x486458
+jtbl jtbl_00486480 game/atel/atel_battle 0x486480
+piece piece_004864A0 0x4864a0
+jtbl jtbl_004864B0 game/atel/atel_battle 0x4864b0
+piece piece_004864C8 0x4864c8
+jtbl jtbl_004864D0 game/atel/atel_battle 0x4864d0
+piece piece_00486520 0x486520
+jtbl jtbl_00486560 chunks/chunk_039 0x486560
+jtbl jtbl_00486580 game/atel/atel_field 0x486580
+jtbl jtbl_004865A0 game/atel/atel_field 0x4865a0
+jtbl jtbl_004865C0 game/atel/atel_field 0x4865c0
+piece piece_004865E0 0x4865e0
+jtbl jtbl_00486620 chunks/chunk_040 0x486620
+jtbl jtbl_00486640 chunks/chunk_040 0x486640
+piece piece_00486658 0x486658
+jtbl jtbl_00486690 chunks/chunk_040 0x486690
+jtbl jtbl_00486770 game/atel/atel_event 0x486770
+piece piece_00486790 0x486790
+jtbl jtbl_00486870 game/atel/atel_event 0x486870
+piece piece_00486890 0x486890
+jtbl jtbl_00486B60 game/atel/atel_event 0x486b60
+jtbl jtbl_00486B80 game/atel/atel_event 0x486b80
+piece piece_00486BA0 0x486ba0
+jtbl jtbl_00486C50 game/atel/atel_event 0x486c50
+jtbl jtbl_00486C70 game/atel/atel_event 0x486c70
+piece piece_00486C90 0x486c90
+jtbl jtbl_00487860 chunks/chunk_051 0x487860
+piece piece_00487878 0x487878
+jtbl jtbl_00487920 chunks/chunk_051 0x487920
+piece piece_00487938 0x487938
+jtbl jtbl_004879D0 chunks/chunk_052 0x4879d0
+jtbl jtbl_004879F0 chunks/chunk_052 0x4879f0
+jtbl jtbl_00487A10 chunks/chunk_052 0x487a10
+jtbl jtbl_00487A40 chunks/chunk_052 0x487a40
+jtbl jtbl_00487A70 chunks/chunk_052 0x487a70
+jtbl jtbl_00487AA0 chunks/chunk_052 0x487aa0
+jtbl jtbl_00487AD0 chunks/chunk_052 0x487ad0
+jtbl jtbl_00487B00 chunks/chunk_052 0x487b00
+jtbl jtbl_00487B30 chunks/chunk_052 0x487b30
+jtbl jtbl_00487B60 chunks/chunk_052 0x487b60
+jtbl jtbl_00487B90 chunks/chunk_052 0x487b90
+piece piece_00487BB8 0x487bb8
+jtbl jtbl_00488870 game/hddcopy 0x488870
+piece piece_00488890 0x488890
+jtbl jtbl_00489120 chunks/chunk_057 0x489120
+jtbl jtbl_00489140 chunks/chunk_057 0x489140
+piece piece_00489158 0x489158
+jtbl jtbl_00489380 game/yi/yiMap 0x489380
+piece piece_004893D8 0x4893d8
+jtbl jtbl_004895C0 chunks/chunk_060 0x4895c0
+piece piece_004895E8 0x4895e8
+jtbl jtbl_00489610 chunks/chunk_060 0x489610
+jtbl jtbl_004896D0 chunks/chunk_060 0x4896d0
+jtbl jtbl_00489790 chunks/chunk_060 0x489790
+piece piece_00489848 0x489848
+jtbl jtbl_004899E0 chunks/chunk_060 0x4899e0
+jtbl jtbl_00489A00 chunks/chunk_060 0x489a00
+jtbl jtbl_00489A60 chunks/chunk_060 0x489a60
+piece piece_00489AC8 0x489ac8
+jtbl jtbl_00489B20 chunks/chunk_060 0x489b20
+piece piece_00489B78 0x489b78
+jtbl jtbl_00489B90 chunks/chunk_060 0x489b90
+piece piece_00489BE8 0x489be8
+jtbl jtbl_00489EA0 chunks/chunk_060 0x489ea0
+piece piece_0048A024 0x48a024
+jtbl jtbl_0048A270 chunks/chunk_061 0x48a270
+piece piece_0048A290 0x48a290
+jtbl jtbl_0048A360 chunks/chunk_061 0x48a360
+jtbl jtbl_0048A3D0 chunks/chunk_061 0x48a3d0
+piece piece_0048A438 0x48a438
+jtbl jtbl_0048A9C0 game/rc/bg/rcbgMain 0x48a9c0
+piece piece_0048A9F0 0x48a9f0
+jtbl jtbl_0048AB90 chunks/chunk_067 0x48ab90
+piece piece_0048ABA8 0x48aba8
+jtbl jtbl_0048ACA0 game/rc/bg/rcbgFP 0x48aca0
+piece piece_0048ACB8 0x48acb8
+jtbl jtbl_0048ADA0 game/rc/dt/rcdtRsd2 0x48ada0
+piece piece_0048ADB8 0x48adb8
+jtbl jtbl_0048AE70 chunks/chunk_078 0x48ae70
+piece piece_0048AEB8 0x48aeb8
+jtbl jtbl_0048AFD0 chunks/chunk_081 0x48afd0
+jtbl jtbl_0048B020 game/battle/ms_camera 0x48b020
+piece piece_0048B038 0x48b038
+jtbl jtbl_0048B060 game/battle/ms_camera 0x48b060
+jtbl jtbl_0048B080 game/battle/ms_camera 0x48b080
+piece piece_0048B0A8 0x48b0a8
+jtbl jtbl_0048B170 chunks/chunk_083 0x48b170
+piece piece_0048B198 0x48b198
+jtbl jtbl_0048B2D0 chunks/chunk_083 0x48b2d0
+piece piece_0048B2E8 0x48b2e8
+jtbl jtbl_0048B360 chunks/chunk_083 0x48b360
+jtbl jtbl_0048B390 chunks/chunk_083 0x48b390
+piece piece_0048B3E8 0x48b3e8
+jtbl jtbl_0048B420 chunks/chunk_083 0x48b420
+jtbl jtbl_0048B440 chunks/chunk_083 0x48b440
+jtbl jtbl_0048B460 chunks/chunk_083 0x48b460
+jtbl jtbl_0048B480 chunks/chunk_083 0x48b480
+piece piece_0048B4A0 0x48b4a0
+jtbl jtbl_0048B4D0 game/battle/ms_atel 0x48b4d0
+jtbl jtbl_0048B510 game/battle/ms_formation 0x48b510
+piece piece_0048B540 0x48b540
+jtbl jtbl_0048B550 chunks/chunk_086 0x48b550
+jtbl jtbl_0048B5A0 chunks/chunk_086 0x48b5a0
+piece piece_0048B620 0x48b620
+jtbl jtbl_0048B630 game/battle/ms_chr_init 0x48b630
+jtbl jtbl_0048B660 game/battle/ms_chr_init 0x48b660
+jtbl jtbl_0048B690 chunks/chunk_087 0x48b690
+jtbl jtbl_0048B6C0 chunks/chunk_087 0x48b6c0
+piece piece_0048B6F0 0x48b6f0
+jtbl jtbl_0048B710 chunks/chunk_088 0x48b710
+jtbl jtbl_0048B7C0 chunks/chunk_088 0x48b7c0
+jtbl jtbl_0048B7E0 chunks/chunk_088 0x48b7e0
+jtbl jtbl_0048B800 chunks/chunk_089 0x48b800
+piece piece_0048B828 0x48b828
+jtbl jtbl_0048B830 chunks/chunk_090 0x48b830
+jtbl jtbl_0048B8D0 chunks/chunk_090 0x48b8d0
+jtbl jtbl_0048B8F0 chunks/chunk_091 0x48b8f0
+piece piece_0048B910 0x48b910
+jtbl jtbl_0048B940 chunks/chunk_091 0x48b940
+jtbl jtbl_0048BA30 chunks/chunk_091 0x48ba30
+jtbl jtbl_0048BAB0 chunks/chunk_091 0x48bab0
+jtbl jtbl_0048BAE0 chunks/chunk_091 0x48bae0
+jtbl jtbl_0048BB00 chunks/chunk_091 0x48bb00
+jtbl jtbl_0048BB30 chunks/chunk_092 0x48bb30
+jtbl jtbl_0048C340 chunks/chunk_092 0x48c340
+jtbl jtbl_0048CB50 chunks/chunk_092 0x48cb50
+jtbl jtbl_0048CB80 chunks/chunk_092 0x48cb80
+piece piece_0048CBB0 0x48cbb0
+jtbl jtbl_0048CBD0 chunks/chunk_093 0x48cbd0
+piece piece_0048CBF0 0x48cbf0
+jtbl jtbl_0048CC40 chunks/chunk_096 0x48cc40
+piece piece_0048CC98 0x48cc98
+jtbl jtbl_0048CCC0 chunks/chunk_099 0x48ccc0
+jtbl jtbl_0048CD30 chunks/chunk_099 0x48cd30
+jtbl jtbl_0048CDA0 chunks/chunk_102 0x48cda0
+jtbl jtbl_0048CDF0 chunks/chunk_102 0x48cdf0
+jtbl jtbl_0048CE30 chunks/chunk_102 0x48ce30
+jtbl jtbl_0048CF00 chunks/chunk_102 0x48cf00
+jtbl jtbl_0048CFD0 chunks/chunk_103 0x48cfd0
+jtbl jtbl_0048D090 chunks/chunk_103 0x48d090
+piece piece_0048D148 0x48d148
+jtbl jtbl_0048D170 chunks/chunk_103 0x48d170
+jtbl jtbl_0048D1B0 chunks/chunk_103 0x48d1b0
+jtbl jtbl_0048D1D0 chunks/chunk_103 0x48d1d0
+jtbl jtbl_0048D200 chunks/chunk_103 0x48d200
+jtbl jtbl_0048D240 chunks/chunk_103 0x48d240
+jtbl jtbl_0048D280 chunks/chunk_103 0x48d280
+jtbl jtbl_0048D2C0 chunks/chunk_103 0x48d2c0
+jtbl jtbl_0048D300 chunks/chunk_103 0x48d300
+jtbl jtbl_0048D320 chunks/chunk_103 0x48d320
+jtbl jtbl_0048D340 chunks/chunk_103 0x48d340
+jtbl jtbl_0048D380 chunks/chunk_104 0x48d380
+jtbl jtbl_0048D3B0 chunks/chunk_104 0x48d3b0
+jtbl jtbl_0048D3F0 chunks/chunk_104 0x48d3f0
+jtbl jtbl_0048D430 chunks/chunk_104 0x48d430
+jtbl jtbl_0048D460 chunks/chunk_104 0x48d460
+piece piece_0048D4C8 0x48d4c8
+jtbl jtbl_0048D4F0 chunks/chunk_105 0x48d4f0
+jtbl jtbl_0048D510 chunks/chunk_105 0x48d510
+piece piece_0048D548 0x48d548
+jtbl jtbl_0048D5A0 chunks/chunk_105 0x48d5a0
+jtbl jtbl_0048D5D0 chunks/chunk_106 0x48d5d0
+jtbl jtbl_0048D660 chunks/chunk_106 0x48d660
+jtbl jtbl_0048D680 chunks/chunk_106 0x48d680
+jtbl jtbl_0048D6A0 chunks/chunk_106 0x48d6a0
+piece piece_0048D6C0 0x48d6c0
+jtbl jtbl_0048D6E0 chunks/chunk_106 0x48d6e0
+piece piece_0048D700 0x48d700
+jtbl jtbl_0048D720 chunks/chunk_108 0x48d720
+piece piece_0048D738 0x48d738
+jtbl jtbl_0048D750 chunks/chunk_109 0x48d750
+piece piece_0048D770 0x48d770
+jtbl jtbl_0048D780 chunks/chunk_109 0x48d780
+jtbl jtbl_0048D7F0 chunks/chunk_109 0x48d7f0
+piece piece_0048D828 0x48d828
+jtbl jtbl_0048D840 chunks/chunk_109 0x48d840
+piece piece_0048D898 0x48d898
+jtbl jtbl_0048D8F0 chunks/chunk_110 0x48d8f0
+piece piece_0048D908 0x48d908
+jtbl jtbl_0048D920 chunks/chunk_110 0x48d920
+piece piece_0048D938 0x48d938
+jtbl jtbl_0048D9D0 chunks/chunk_110 0x48d9d0
+jtbl jtbl_0048DA00 chunks/chunk_110 0x48da00
+jtbl jtbl_0048DA30 chunks/chunk_111 0x48da30
+jtbl jtbl_0048DA50 chunks/chunk_111 0x48da50
+jtbl jtbl_0048DA70 chunks/chunk_111 0x48da70
+piece piece_0048DA90 0x48da90
+jtbl jtbl_0048DB20 chunks/chunk_111 0x48db20
+jtbl jtbl_0048DB40 chunks/chunk_111 0x48db40
+piece piece_0048DBF8 0x48dbf8
+jtbl jtbl_0048DC70 chunks/chunk_111 0x48dc70
+jtbl jtbl_0048DC90 chunks/chunk_111 0x48dc90
+jtbl jtbl_0048DCE0 chunks/chunk_112 0x48dce0
+jtbl jtbl_0048DD00 chunks/chunk_112 0x48dd00
+jtbl jtbl_0048DD30 chunks/chunk_112 0x48dd30
+jtbl jtbl_0048DD50 chunks/chunk_112 0x48dd50
+jtbl jtbl_0048DDF0 chunks/chunk_112 0x48ddf0
+piece piece_0048DEB0 0x48deb0
+jtbl jtbl_0048DED0 chunks/chunk_112 0x48ded0
+jtbl jtbl_0048DF00 chunks/chunk_113 0x48df00
+piece piece_0048DF88 0x48df88
+jtbl jtbl_0048DFE0 chunks/chunk_114 0x48dfe0
+jtbl jtbl_0048E050 chunks/chunk_114 0x48e050
+jtbl jtbl_0048E070 chunks/chunk_114 0x48e070
+jtbl jtbl_0048E090 chunks/chunk_114 0x48e090
+jtbl jtbl_0048E0B0 chunks/chunk_115 0x48e0b0
+piece piece_0048E0C8 0x48e0c8
+jtbl jtbl_0048E0D0 chunks/chunk_115 0x48e0d0
+jtbl jtbl_0048E140 chunks/chunk_115 0x48e140
+jtbl jtbl_0048E1B0 chunks/chunk_115 0x48e1b0
+jtbl jtbl_0048E1F0 chunks/chunk_115 0x48e1f0
+jtbl jtbl_0048E230 chunks/chunk_115 0x48e230
+jtbl jtbl_0048E270 chunks/chunk_115 0x48e270
+jtbl jtbl_0048E2C0 chunks/chunk_115 0x48e2c0
+jtbl jtbl_0048E300 chunks/chunk_115 0x48e300
+jtbl jtbl_0048E360 chunks/chunk_115 0x48e360
+jtbl jtbl_0048E3B0 chunks/chunk_115 0x48e3b0
+piece piece_0048E418 0x48e418
+jtbl jtbl_0048E420 chunks/chunk_115 0x48e420
+jtbl jtbl_0048E440 chunks/chunk_115 0x48e440
+piece piece_0048E460 0x48e460
+jtbl jtbl_0048E470 chunks/chunk_116 0x48e470
+jtbl jtbl_0048E490 chunks/chunk_116 0x48e490
+piece piece_0048E4B0 0x48e4b0
+jtbl jtbl_0048E520 chunks/chunk_116 0x48e520
+piece piece_0048E548 0x48e548
+jtbl jtbl_0048E550 chunks/chunk_116 0x48e550
+piece piece_0048E580 0x48e580
+jtbl jtbl_0048E5F0 chunks/chunk_116 0x48e5f0
+piece piece_0048E608 0x48e608
+jtbl jtbl_0048E650 chunks/chunk_118 0x48e650
+jtbl jtbl_0048E670 chunks/chunk_118 0x48e670
+jtbl jtbl_0048E6C0 chunks/chunk_118 0x48e6c0
+piece piece_0048E728 0x48e728
+jtbl jtbl_0048E7A0 chunks/chunk_119 0x48e7a0
+piece piece_0048E7C0 0x48e7c0
+jtbl jtbl_0048E900 chunks/chunk_120 0x48e900
+piece piece_0048E980 0x48e980
+jtbl jtbl_0048EA10 chunks/chunk_121 0x48ea10
+jtbl jtbl_0048EA40 chunks/chunk_121 0x48ea40
+piece piece_0048EAA8 0x48eaa8
+jtbl jtbl_0048EAE0 chunks/chunk_121 0x48eae0
+piece piece_0048EB00 0x48eb00
+jtbl jtbl_0048EB20 chunks/chunk_121 0x48eb20
+jtbl jtbl_0048EB70 chunks/chunk_121 0x48eb70
+piece piece_0048EBB0 0x48ebb0
+jtbl jtbl_0048EBE0 chunks/chunk_122 0x48ebe0
+jtbl jtbl_0048EC20 chunks/chunk_122 0x48ec20
+piece piece_0048EC38 0x48ec38
+jtbl jtbl_0048EC60 chunks/chunk_122 0x48ec60
+jtbl jtbl_0048EC80 chunks/chunk_122 0x48ec80
+jtbl jtbl_0048ECA0 chunks/chunk_122 0x48eca0
+jtbl jtbl_0048ECC0 chunks/chunk_122 0x48ecc0
+jtbl jtbl_0048ED00 chunks/chunk_122 0x48ed00
+jtbl jtbl_0048ED20 chunks/chunk_122 0x48ed20
+piece piece_0048ED40 0x48ed40
+jtbl jtbl_0048ED60 chunks/chunk_122 0x48ed60
+jtbl jtbl_0048EF40 chunks/chunk_122 0x48ef40
+jtbl jtbl_0048EF60 chunks/chunk_122 0x48ef60
+piece piece_0048EF80 0x48ef80
+jtbl jtbl_0048EFD0 chunks/chunk_122 0x48efd0
+jtbl jtbl_0048EFF0 chunks/chunk_122 0x48eff0
+jtbl jtbl_0048F040 chunks/chunk_122 0x48f040
+jtbl jtbl_0048F060 chunks/chunk_122 0x48f060
+jtbl jtbl_0048F090 chunks/chunk_122 0x48f090
+jtbl jtbl_0048F0C0 chunks/chunk_122 0x48f0c0
+jtbl jtbl_0048F0E0 chunks/chunk_122 0x48f0e0
+piece piece_0048F100 0x48f100
+jtbl jtbl_0048F160 chunks/chunk_123 0x48f160
+jtbl jtbl_0048F1A0 chunks/chunk_123 0x48f1a0
+jtbl jtbl_0048F210 chunks/chunk_123 0x48f210
+jtbl jtbl_0048F2B0 chunks/chunk_123 0x48f2b0
+jtbl jtbl_0048F2E0 chunks/chunk_123 0x48f2e0
+jtbl jtbl_0048F330 chunks/chunk_123 0x48f330
+jtbl jtbl_0048F360 chunks/chunk_123 0x48f360
+jtbl jtbl_0048F390 chunks/chunk_124 0x48f390
+jtbl jtbl_0048F430 chunks/chunk_124 0x48f430
+jtbl jtbl_0048F480 chunks/chunk_124 0x48f480
+jtbl jtbl_0048F4F0 chunks/chunk_124 0x48f4f0
+piece piece_0048F540 0x48f540
+jtbl jtbl_0048F550 chunks/chunk_124 0x48f550
+jtbl jtbl_0048F5D0 chunks/chunk_124 0x48f5d0
+jtbl jtbl_0048F5F0 chunks/chunk_124 0x48f5f0
+jtbl jtbl_0048F620 chunks/chunk_125 0x48f620
+jtbl jtbl_0048F650 chunks/chunk_125 0x48f650
+piece piece_0048F670 0x48f670
+jtbl jtbl_0048F710 chunks/chunk_125 0x48f710
+piece piece_0048F740 0x48f740
+jtbl jtbl_0048F760 chunks/chunk_125 0x48f760
+jtbl jtbl_0048F7A0 chunks/chunk_125 0x48f7a0
+piece piece_0048F7D0 0x48f7d0
+jtbl jtbl_0048F7F0 chunks/chunk_125 0x48f7f0
+piece piece_0048F818 0x48f818
+jtbl jtbl_0048F830 chunks/chunk_125 0x48f830
+piece piece_0048F858 0x48f858
+jtbl jtbl_0048F8A0 chunks/chunk_125 0x48f8a0
+jtbl jtbl_0048F8E0 chunks/chunk_125 0x48f8e0
+piece piece_0048F928 0x48f928
+jtbl jtbl_0048F940 chunks/chunk_125 0x48f940
+piece piece_0048F9C8 0x48f9c8
+jtbl jtbl_0048FE40 game/particle/eiProg/pppField 0x48fe40
+piece piece_0048FE58 0x48fe58
+jtbl jtbl_00490660 game/particle/eiProg/pppYanagi 0x490660
+jtbl jtbl_004906A0 game/particle/eiProg/pppYanagi 0x4906a0
+piece piece_004906B8 0x4906b8
+jtbl jtbl_00490780 chunks/chunk_147 0x490780
+jtbl jtbl_004907B0 chunks/chunk_147 0x4907b0
+jtbl jtbl_004907D0 chunks/chunk_147 0x4907d0
+jtbl jtbl_004907F0 chunks/chunk_147 0x4907f0
+jtbl jtbl_00490810 chunks/chunk_147 0x490810
+jtbl jtbl_00490840 chunks/chunk_147 0x490840
+jtbl jtbl_00490870 chunks/chunk_147 0x490870
+jtbl jtbl_00490890 chunks/chunk_147 0x490890
+jtbl jtbl_004908B0 chunks/chunk_147 0x4908b0
+jtbl jtbl_004908D0 chunks/chunk_147 0x4908d0
+jtbl jtbl_00490900 chunks/chunk_147 0x490900
+piece piece_00490928 0x490928
+jtbl jtbl_00490E20 game/op/opus 0x490e20
+jtbl jtbl_00490E40 game/op/opus 0x490e40
+piece piece_00490E58 0x490e58
+jtbl jtbl_00491500 chunks/chunk_149 0x491500
+jtbl jtbl_00491520 chunks/chunk_149 0x491520
+jtbl jtbl_00491560 chunks/chunk_149 0x491560
+jtbl jtbl_00491580 chunks/chunk_149 0x491580
+piece piece_004915A0 0x4915a0
+jtbl jtbl_004922A0 game/op/opu/opu_control 0x4922a0
+jtbl jtbl_004922E0 game/op/opu/opu_control 0x4922e0
+piece piece_004922F8 0x4922f8
+jtbl jtbl_004923B0 game/op/opu/opu_control 0x4923b0
+jtbl jtbl_004923F0 game/op/opu/opu_control 0x4923f0
+jtbl jtbl_00492430 game/op/opu/opu_control 0x492430
+piece piece_00492468 0x492468
+jtbl jtbl_004924C0 game/op/opu/opu_control 0x4924c0
+jtbl jtbl_004924E0 game/op/opu/opu_control 0x4924e0
+jtbl jtbl_00492500 game/op/opu/opu_control 0x492500
+jtbl jtbl_00492530 game/op/opu/opu_control 0x492530
+jtbl jtbl_00492550 chunks/chunk_151 0x492550
+jtbl jtbl_00492570 chunks/chunk_151 0x492570
+jtbl jtbl_00492590 chunks/chunk_151 0x492590
+jtbl jtbl_004925B0 chunks/chunk_151 0x4925b0
+piece piece_004925C8 0x4925c8
+jtbl jtbl_00492640 game/op/opu/opu_unit 0x492640
+jtbl jtbl_00492660 game/op/opu/opu_unit 0x492660
+jtbl jtbl_00492690 game/op/opu/opu_unit 0x492690
+jtbl jtbl_004926C0 game/op/opu/opu_unit 0x4926c0
+jtbl jtbl_004926E0 game/op/opu/opu_unit 0x4926e0
+jtbl jtbl_00492700 game/op/opu/opu_unit 0x492700
+jtbl jtbl_00492720 game/op/opu/opu_unit 0x492720
+piece piece_00492740 0x492740
+jtbl jtbl_00492790 game/op/opu_color 0x492790
+jtbl jtbl_004927B0 game/op/opu/opu_model 0x4927b0
+jtbl jtbl_004927F0 game/op/opu/opu_model 0x4927f0
+jtbl jtbl_00492820 game/op/opu/opu_model 0x492820
+jtbl jtbl_00492850 game/op/opu/opu_model 0x492850
+jtbl jtbl_00492870 game/op/opu/opu_model 0x492870
+piece piece_004928A0 0x4928a0
+jtbl jtbl_004928D0 game/op/opu/opu_model 0x4928d0
+piece piece_00492900 0x492900
+jtbl jtbl_00492A40 chunks/chunk_154 0x492a40
+jtbl jtbl_00492A70 chunks/chunk_154 0x492a70
+jtbl jtbl_00492AB0 chunks/chunk_154 0x492ab0
+piece piece_00492B20 0x492b20
+jtbl jtbl_00492B50 chunks/chunk_154 0x492b50
+jtbl jtbl_00492B70 chunks/chunk_154 0x492b70
+jtbl jtbl_00492BC0 chunks/chunk_154 0x492bc0
+piece piece_00492BE0 0x492be0
+jtbl jtbl_00492D60 chunks/chunk_154 0x492d60
+jtbl jtbl_00492D90 chunks/chunk_154 0x492d90
+jtbl jtbl_00492DD0 game/op/opp_anim 0x492dd0
+jtbl jtbl_00492DF0 chunks/chunk_156 0x492df0
+piece piece_00492E08 0x492e08
+jtbl jtbl_004930C0 game/op/op_math 0x4930c0
+piece piece_004930D8 0x4930d8
+jtbl jtbl_00493140 chunks/chunk_159 0x493140
+jtbl jtbl_00493160 chunks/chunk_159 0x493160
+jtbl jtbl_004931F0 chunks/chunk_159 0x4931f0
+piece piece_00493210 0x493210
+jtbl jtbl_00493260 chunks/chunk_159 0x493260
+piece piece_00493280 0x493280
+jtbl jtbl_004932B0 chunks/chunk_159 0x4932b0
+piece piece_004932D0 0x4932d0
+jtbl jtbl_00493300 chunks/chunk_159 0x493300
+piece piece_00493320 0x493320
+jtbl jtbl_00493350 chunks/chunk_159 0x493350
+piece piece_00493370 0x493370
+jtbl jtbl_004936B0 chunks/chunk_162 0x4936b0
+piece piece_004936C8 0x4936c8
+jtbl jtbl_004939D0 chunks/chunk_163 0x4939d0
+jtbl jtbl_004939F0 chunks/chunk_163 0x4939f0
+jtbl jtbl_00493A10 chunks/chunk_163 0x493a10
+jtbl jtbl_00493A30 chunks/chunk_163 0x493a30
+jtbl jtbl_00493A60 chunks/chunk_163 0x493a60
+jtbl jtbl_00493A80 chunks/chunk_163 0x493a80
+jtbl jtbl_00493AB0 chunks/chunk_163 0x493ab0
+jtbl jtbl_00493AE0 chunks/chunk_163 0x493ae0
+jtbl jtbl_00493B10 chunks/chunk_163 0x493b10
+jtbl jtbl_00493B40 chunks/chunk_163 0x493b40
+jtbl jtbl_00493B70 chunks/chunk_163 0x493b70
+jtbl jtbl_00493BA0 chunks/chunk_163 0x493ba0
+jtbl jtbl_00493BD0 chunks/chunk_163 0x493bd0
+piece piece_00493BF8 0x493bf8
+jtbl jtbl_00493F50 chunks/chunk_164 0x493f50
+piece piece_00493F90 0x493f90
+jtbl jtbl_00494190 chunks/chunk_164 0x494190
+jtbl jtbl_004941C0 chunks/chunk_164 0x4941c0
+jtbl jtbl_00494200 chunks/chunk_164 0x494200
+piece piece_00494240 0x494240
+jtbl jtbl_004943B0 chunks/chunk_165 0x4943b0
+piece piece_004943D0 0x4943d0
+jtbl jtbl_00494450 chunks/chunk_165 0x494450
+piece piece_00494478 0x494478
+jtbl jtbl_00494AD0 game/tk/tk_pad 0x494ad0
+piece piece_00494AF0 0x494af0
+jtbl jtbl_00494B20 chunks/chunk_168 0x494b20
+jtbl jtbl_00494BB0 chunks/chunk_168 0x494bb0
+jtbl jtbl_00494C20 chunks/chunk_169 0x494c20
+jtbl jtbl_00494C40 chunks/chunk_169 0x494c40
+jtbl jtbl_00494CD0 chunks/chunk_169 0x494cd0
+piece piece_00494D60 0x494d60
+jtbl jtbl_004952E0 sdk/libgraph/libgraph 0x4952e0
+piece piece_004953D0 0x4953d0
+jtbl jtbl_004954F0 sdk/libgraph/libgraph 0x4954f0
+piece piece_004955E0 0x4955e0
+jtbl jtbl_00495600 game/platform/devvu0_pause 0x495600
+jtbl jtbl_00495620 chunks/chunk_173 0x495620
+piece piece_00495638 0x495638
+jtbl jtbl_00496D80 chunks/chunk_176 0x496d80
+piece piece_00496D98 0x496d98
+jtbl jtbl_004974A0 chunks/chunk_178 0x4974a0
+piece piece_00497560 0x497560
+jtbl jtbl_004979D0 chunks/chunk_186 0x4979d0
+piece piece_00497A88 0x497a88
+jtbl jtbl_00497B20 chunks/chunk_187 0x497b20
+piece piece_00497C90 0x497c90
+jtbl jtbl_00497D30 chunks/chunk_187 0x497d30
+piece piece_00497EA0 0x497ea0
+jtbl jtbl_00497ED0 chunks/chunk_187 0x497ed0
+jtbl jtbl_004980C0 chunks/chunk_187 0x4980c0
+jtbl jtbl_004980E0 chunks/chunk_187 0x4980e0
+jtbl jtbl_00498220 chunks/chunk_187 0x498220
+piece piece_00498310 0x498310
+jtbl jtbl_00498350 chunks/chunk_188 0x498350
+piece piece_00498368 0x498368
+jtbl jtbl_004985A0 chunks/chunk_193 0x4985a0
+jtbl jtbl_004986D0 chunks/chunk_194 0x4986d0
+piece piece_00498738 0x498738

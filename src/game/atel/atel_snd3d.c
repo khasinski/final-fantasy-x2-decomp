@@ -1,0 +1,254 @@
+/* tu_063 0x135e88-0x1365d0: low; ~Atel (config/tu_map.tsv) */
+/* 3D sound of the Atel module: 16 slots, each a sound effect with a source that is a point, a line or an actor. For
+ * every slot it computes volume and pan from the distance and the angle to the camera or to the controlled actor, and
+ * sends them to the sound driver. AtelExecSound updates all slots and also fades the total volume; scripts fill the
+ * slots with the functions in atel_cmd_interact.c. */
+#include "common.h"
+#include "atel_vu0.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+
+extern float g_AtelSndActorCameraMatrix[16];
+extern float g_AtelSndCameraMatrix[16];
+
+void AtelSetSndCameraPos(void)
+{
+    float mat[16];
+    EvGameState *old;
+    EvGameState *ctrl;
+
+    MsCopyCameraMatrix(g_AtelSndCameraMatrix);
+    g_AtelSndVu0MatrixKind = -1;
+    old = AtelChangeCurrentCtrl(0);
+    ctrl = AtelGetCurCtrlWork();
+    if (ctrl->controlledActorId != 0xFFFF) {
+        ActorState *st;
+
+        sceVu0InversMatrix(mat, g_AtelSndCameraMatrix);
+        st = AtelGetPosWorkAdrs(AtelGetBasicWork(ctrl->controlledActorId));
+        mat[12] = st->x;
+        mat[13] = st->y;
+        mat[14] = st->z;
+        sceVu0InversMatrix(g_AtelSndActorCameraMatrix, mat);
+    } else {
+        sceVu0CopyMatrix(g_AtelSndActorCameraMatrix, g_AtelSndCameraMatrix);
+    }
+    AtelSetCurrentCtrl(old);
+}
+
+int AtelClearCameraMatrixFlag(void) {
+    g_AtelSndVu0MatrixKind = -1;
+    NO_RESULT;
+}
+
+extern float Math_SegmentNearestT(void *p0, void *p1, void *p2);
+extern s32 AtelGetEventActorType(s32 id);
+
+extern u_long128 g_AtelSndZeroVec;
+
+void Snd3dFootRequest(Snd3dWork *w, int b, int c)
+{
+    float v0[4];
+    float v1[4];
+    float v2[4];
+    Snd3dParam *param;
+    s32 flags;
+    float t;
+    float dist;
+    float angle;
+    float s;
+    s32 vol;
+    s32 pan;
+
+    param = w->param;
+    if (w->sep == 0 || param == 0) {
+        return;
+    }
+    flags = param->flags;
+    v0[3] = 1.0f;
+    if (flags & ATEL_SOUND_LISTEN_AT_ACTOR) {
+        if (g_AtelSndVu0MatrixKind != 1) {
+            atel_snd_load_camera(g_AtelSndActorCameraMatrix);
+        }
+        g_AtelSndVu0MatrixKind = 1;
+    } else {
+        if (g_AtelSndVu0MatrixKind != 0) {
+            atel_snd_load_camera(g_AtelSndCameraMatrix);
+        }
+        g_AtelSndVu0MatrixKind = 0;
+    }
+    if (flags & ATEL_SOUND_ACTOR) {
+        u16 id = w->source.actorId;
+        s32 kind;
+        Atel_GetEventActorPos(id, &v0[0], &v0[1], &v0[2]);
+        kind = AtelGetEventActorType(id);
+        if (kind == 2 || kind == 5) {
+            Atel_GetEventActorRot(id, &v1[0], &v1[1], &v1[2]);
+            flags |= ATEL_SOUND_SEGMENT;
+        }
+    } else {
+        float x = w->source.pos.start[0];
+        float y = w->source.pos.start[1];
+        float z = w->source.pos.start[2];
+        v0[0] = x;
+        v0[1] = y;
+        v0[2] = z;
+        if (flags & ATEL_SOUND_SEGMENT) {
+            float x2 = w->source.pos.end[0];
+            float y2 = w->source.pos.end[1];
+            float z2 = w->source.pos.end[2];
+            v1[0] = x2;
+            v1[1] = y2;
+            v1[2] = z2;
+        }
+    }
+    atel_snd_transform_start(v0);
+    if (flags & ATEL_SOUND_SEGMENT) {
+        v1[3] = 1.0f;
+        atel_snd_transform_end(v0, v1);
+        t = Math_SegmentNearestT(&g_AtelSndZeroVec, v0, v1);
+    } else {
+        atel_snd_end_is_start();
+        t = 0.0f;
+    }
+    VU0_SQC2(24, 0, v0);
+    v2[1] = t;
+    v2[0] = 1.0f - t;
+    atel_snd_blend(v2, v0);
+    if (flags & ATEL_SOUND_DISTANCE_XZ) {
+        atel_snd_distance_xz();
+    } else {
+        atel_snd_distance_xyz();
+    }
+    atel_snd_store_distance(v2);
+    dist = v2[0];
+    angle = Math_Atan2XZ(0.0f, 0.0f, v0[2], v0[0]);
+    if (angle > 1.5707963705062866f) {
+        angle = 3.1415927410125732f - angle;
+    }
+    if (angle < -1.5707963705062866f) {
+        angle = -3.1415927410125732f - angle;
+    }
+    if (dist <= param->panNear) {
+        s = 0.0f;
+    } else if (dist >= param->panFar || param->panFar == param->panNear) {
+        s = 1.0f;
+    } else {
+        s = (dist - param->panNear) / (param->panFar - param->panNear);
+        s = (s < 0.0f) ? 0.0f : ((s > 1.0f) ? 1.0f : s);
+    }
+    s *= param->panScale;
+    angle *= s;
+    {
+        float min_d = param->volumeNear;
+        if (dist < min_d) {
+            vol = (s32)(param->nearVolume * g_AtelSnd3dVolumeTotalRatio);
+        } else {
+            float max_d = param->volumeFar;
+            if (dist > max_d || max_d == min_d) {
+                vol = (s32)(param->farVolume * g_AtelSnd3dVolumeTotalRatio);
+            } else {
+                t = (dist - min_d) / (max_d - min_d);
+                t = param->nearVolume * (1.0f - t) + param->farVolume * t;
+                vol = (s32)(t * g_AtelSnd3dVolumeTotalRatio);
+                vol = (vol < 0) ? 0 : ((vol >= 0x80) ? 0x7F : vol);
+            }
+        }
+    }
+    pan = (s32)((angle + 3.1415927410125732f) * 127.0f / 6.2831854820251465f);
+    pan = (pan < 0) ? 0 : ((pan > 127) ? 127 : pan);
+    if (c <= 2) {
+        vol = 0;
+    }
+    if (b == 0) {
+        SndSepVolumeDirect(w->sep, vol);
+        SndSepPanDirect(w->sep, pan);
+    } else {
+        SndSepPlay(w->sep, pan, vol);
+    }
+    w->pan = pan;
+    w->volume = vol;
+}
+
+void AtelCalcSound(Snd3dWork *a, int b) {
+    Snd3dFootRequest(a, b, 0x100);
+}
+
+void AtelSetSnd3dVolumeTotalRatio(float v) {
+    g_AtelSnd3dVolumeTotalRatio = v;
+}
+
+void AtelSetSnd3dVolumeDiffRatio(float v) {
+    g_AtelSnd3dVolumeDiffRatio = v;
+}
+
+void AtelExecSound(void)
+{
+    int i;
+
+    g_AtelSnd3dVolumeTotalRatio += g_AtelSnd3dVolumeDiffRatio;
+    if (g_AtelSnd3dVolumeTotalRatio < 0.0f) {
+        g_AtelSnd3dVolumeTotalRatio = 0.0f;
+    }
+    if (g_AtelSnd3dVolumeTotalRatio > 1.0f) {
+        g_AtelSnd3dVolumeTotalRatio = 1.0f;
+    }
+    AtelSetSndCameraPos();
+    for (i = 0; i < ATEL_SOUND_SLOTS; i++) {
+        Snd3dFootRequest(&g_AtelSnd3dWork[i], 0, 0x100);
+    }
+}
+
+Snd3dWork *AtelGetSnd3dWork(s32 id) {
+    s32 n;
+
+    if (id >= 0) {
+        if (id >= ATEL_SOUND_SLOTS) {
+            n = ATEL_SOUND_SLOTS - 1;
+        } else {
+            n = id;
+        }
+    } else {
+        n = 0;
+    }
+    return &g_AtelSnd3dWork[n];
+}
+
+void AtelClearSnd3dWork(int i)
+{
+    int idx;
+    Snd3dWork *e;
+
+    if (i >= 0) {
+        if (i >= ATEL_SOUND_SLOTS) {
+            idx = ATEL_SOUND_SLOTS - 1;
+        } else {
+            idx = i;
+        }
+    } else {
+        idx = 0;
+    }
+    e = &g_AtelSnd3dWork[idx];
+    e->sep = 0;
+    e->param = 0;
+    e->pan = 0;
+    e->volume = 0;
+}
+
+void AtelClearSnd3dWorkAll(void) {
+    int i;
+
+    for (i = 0; i < ATEL_SOUND_SLOTS; i++) {
+        AtelClearSnd3dWork(i);
+    }
+    g_AtelSnd3dVolumeTotalRatio = 0;
+    g_AtelSnd3dVolumeDiffRatio = 0;
+}
+
+
+void AtelInitCalcSound(void)
+{
+    AtelClearSnd3dWorkAll();
+    VU0_STORE_VF0(&g_AtelSndZeroVec);
+}

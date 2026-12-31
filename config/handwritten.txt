@@ -1,0 +1,1 @@
+# Genuinely handwritten assembly functions (excluded from C decompilation).

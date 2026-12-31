@@ -1,0 +1,698 @@
+/* tu_310 0x28b480-0x28d740: low; ~ppp (config/tu_map.tsv) */
+/* Particle programs for lens flares and for steering. The flare programs keep a light source and draw its parts with
+ * keLens.c, at once or from the callback list that op_ot_draw runs after the 3D packets; one light reads the Z
+ * buffer back and dims by the hidden share of its area. The others make a particle home in on a target, pull it to a
+ * point, test it against a sphere and spawn an object at the hit, set matrices, or fade a palette. */
+#include "common.h"
+#include "ffx/gs_image.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+
+void pppKeLnsLpDraw(ScriptWork *base, ParticleLensMessage *msg, T6_PrEnt *ctx)
+{
+    ParticleLensWork *w = SLOT_WORK(ParticleLensWork, base, ctx, 0);
+    Qword v;
+    ParticleLensUpdate req;
+
+    if (msg->id == base->frameTime) {
+        w->range += msg->rangeDelta;
+        w->rangeBias = msg->rangeBias;
+        w->direction.angularLimit += msg->angularDelta;
+        w->directional = msg->directional;
+    }
+    if (w->directional != 0) {
+        v.ul128 = 0;
+        v.f32[2] = 1.0f;
+        v.f32[3] = 1.0f;
+        sceVu0ApplyMatrix(v.f32, base->matrix, v.f32);
+        KeVu0CopyVecXYZ(&w->direction, v.f32);
+    }
+    w->position[0] = base->position.vector.x;
+    w->position[1] = base->position.vector.y;
+    w->position[2] = base->position.vector.z;
+    req.position = &base->position.vector;
+    req.view = g_pppWorldViewMatrix;
+    req.projection = g_pppScreenMatrix;
+    req.work = w;
+    KeLnsLp_Update(&req);
+}
+
+void pppKeLnsLpCon(ScriptWork *base, T6_PrEnt *ctx) {
+    ParticleLensWork *w = SLOT_WORK(ParticleLensWork, base, ctx, 0);
+
+    KeLnsLens_InitBasis(w);
+    w->direction.angularLimit = 0.0f;
+    w->range = 0.0f;
+}void pppKeLnsLpCon2(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsAttach_Msg(ScriptWork *base, ScriptMsg *msg, T6_PrEnt *ctx);
+void KeLnsAttach_Step(ScriptWork *base, ParticleAttachMessage *msg, T6_PrEnt *ctx);
+void KeLnsAttach_Con(ScriptWork *base, T6_PrEnt *ctx);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028D6E0);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028D700);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028D780);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028D868);
+
+
+
+void KeLnsLine_Msg(ScriptWork *base, ParticleLineMessage *msg, T6_PrEnt *ctx) {
+    KeLnsSlot *w = SLOT_WORK(KeLnsSlot, base, ctx, 0);
+    DISC_WORD(ShapeAnimation) *p;
+
+    if (msg->draw.animation.id == base->frameTime) {
+        w->lens = SLOT_WORK(ParticleLensWork, base, ctx, 1);
+        if (msg->draw.animation.idx == 0xFFFF) {
+            w->anim = 0;
+        } else {
+            p = g_PppCurrentHeapMgr->tbl + msg->draw.animation.idx;
+            if (p != w->anim) {
+                KeLnsLine_SetShp(w, p, msg->seed);
+            }
+        }
+        w->spacing = msg->spacing;
+        w->start = msg->start;
+        w->invertAlpha = msg->invertAlpha;
+    }
+}void KeLnsLine_Step(ScriptWork *base, ParticleLineMessage *msg, T6_PrEnt *ctx);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028D930);
+
+
+
+void KeLnsLine_Con(ScriptWork *base, T6_PrEnt *ctx) {
+    KeLnsSlot *w = SLOT_WORK(KeLnsSlot, base, ctx, 0);
+
+    KeLnsLine_Init(w);
+    w->count = 4;
+}
+
+void KeLnsStretch_Msg(ScriptWork *base, ScriptMsg *msg, T6_PrEnt *ctx) {
+    AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
+    DISC_WORD(ShapeAnimation) *p;
+
+    if (msg->id == base->frameTime) {
+        w->lens = SLOT_WORK(ParticleLensWork, base, ctx, 1);
+        if (msg->idx == 0xFFFF) {
+            w->anim = 0;
+        } else {
+            p = g_PppCurrentHeapMgr->tbl + msg->idx;
+            if (p != w->anim) {
+                KeLnsAttach_SetShp(w, p);
+            }
+        }
+    }
+}void KeLnsStretch_Step(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx);
+void KeLnsStretch_Con(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsScale_Msg(ScriptWork *base, ScriptMsg *msg, T6_PrEnt *ctx);
+void KeLnsScale_Step(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx);
+void KeLnsScale_Con(ScriptWork *base, T6_PrEnt *ctx);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028DAE0);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028DBD8);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028DBF0);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028DC70);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028DD68);
+
+
+
+void pppKeLnsLpTDraw(ScriptWork *base, ParticleLensSampleMessage *msg, T6_PrEnt *ctx)
+{
+    ParticleLensEmitter *w;
+    float v[4];
+
+    pppKeLnsLpDraw(base, &msg->lens, ctx);
+    w = SLOT_WORK(ParticleLensEmitter, base, ctx, 0);
+    if (msg->sample.id == base->frameTime) {
+        w->sampleWidth = msg->sample.width << 3;
+        w->sampleHeight = msg->sample.height << 2;
+        w->work.intervalMinusOne = msg->sample.intervalMinusOne;
+    }
+    v[0] = 0.0f;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+    v[3] = 1.0f;
+    sceVu0ApplyMatrix(v, base->screenMatrix, v);
+    sceVu0ScaleVector(w->projected.vector, v, 1.0f / v[3]);
+    w->projected.stamped.frame = g_pppOtList.frame;
+}
+
+
+void sceVu0FTOI4Vector(void *out, void *in);
+void op_spr_free(int size);
+
+void pppKeLnsLpTOtDraw(void *context, int index, int frame)
+{
+    ParticleLensEmitter *w = context;
+    int v0[4];
+    int v10[4];
+    int rect1[4];
+    int rect2[4];
+    GsStoreImage store_img __attribute__((aligned(16)));
+    int i;
+    int d0;
+    int d1;
+    SgDBuffDc *db;
+    SgDrawBits *s1;
+    int s6;
+    int s7;
+    int s2;
+    int s5;
+    int s4;
+    int s0_h;
+    float f20;
+    u8 *p;
+    int z;
+    int j;
+    int b8c;
+    int div;
+
+    if (w->projected.stamped.frame != g_pppOtList.frame) {
+        w->work.intensity = 0.0f;
+        return;
+    }
+    if (w->work.intensity == 0.0f) {
+        return;
+    }
+    div = w->work.intervalMinusOne + 1;
+    b8c = w->work.phase;
+    i = div;
+    if ((b8c % div) != (frame % div)) {
+        w->work.intensity *= w->work.attenuation;
+        return;
+    }
+    db = Sg_GetDBuffDC(&i);
+    s1 = (i & 1) ? &db->page[1].draw[0].bits : &db->page[0].draw[0].bits;
+    s6 = s1->xyoffset.OFY;
+    s7 = s1->xyoffset.OFX;
+    rect2[0] = s1->scissor.SCAX0;
+    rect2[1] = s1->scissor.SCAY0;
+    rect2[2] = s1->scissor.SCAX1;
+    rect2[3] = s1->scissor.SCAY1;
+    rect2[0] = s7 + (rect2[0] << 4);
+    rect2[1] = s6 + (rect2[1] << 4);
+    rect2[2] = s7 + ((rect2[2] + 1) << 4);
+    rect2[3] = s6 + ((rect2[3] + 1) << 4);
+    sceVu0FTOI4Vector(v10, w->projected.vector);
+    d0 = w->sampleWidth;
+    d1 = w->sampleHeight;
+    rect1[0] = v10[0] - (d0 << 3);
+    rect1[1] = v10[1] - (d1 << 3);
+    rect1[2] = v10[0] + (d0 << 3);
+    rect1[3] = v10[1] + (d1 << 3);
+    if (rect1[0] < rect2[0]) {
+        rect1[0] = rect2[0];
+    } else if (rect1[0] > rect2[2]) {
+        rect1[0] = rect2[2];
+    }
+    if (rect1[1] < rect2[1]) {
+        rect1[1] = rect2[1];
+    } else if (rect1[1] > rect2[3]) {
+        rect1[1] = rect2[3];
+    }
+    if (rect1[2] < rect2[0]) {
+        rect1[2] = rect2[0];
+    } else if (rect1[2] > rect2[2]) {
+        rect1[2] = rect2[2];
+    }
+    if (rect1[3] < rect2[1]) {
+        rect1[3] = rect2[1];
+    } else if (rect1[3] > rect2[3]) {
+        rect1[3] = rect2[3];
+    }
+    s2 = (rect1[2] - rect1[0] + 0xF) >> 4;
+    s5 = (rect1[3] - rect1[1] + 0xF) >> 4;
+    if (s2 <= 0 || s5 <= 0) {
+        w->work.intensity = 0.0f;
+        w->work.attenuation = 0.0f;
+        return;
+    }
+    s4 = (s2 + 7) & ~7;
+    s7 = (rect1[0] - s7) >> 4;
+    s0_h = (s5 + 3) & ~3;
+    s6 = (rect1[1] - s6) >> 4;
+    f20 = 0.0f;
+    p = (u8 *)op_spr_alloc(0x3060);
+    sceGsSetDefStoreImage(&store_img, s1->zbuf.ZBP << 5, s1->frame.FBW, 0x31, s7, s6, s4, s0_h);
+    p += 0x60;
+    FlushCache(0);
+    sceGsExecStoreImage(&store_img, p);
+    sceGsSyncPath(0, 0);
+    z = v10[2] >> 4;
+    for (i = 0; i < s5; i++) {
+        for (j = 0; j < s2; j++) {
+            u32 px = p[0] | (p[1] << 8) | (p[2] << 16);
+            if (px < (u32)z) {
+                f20 += 1.0f;
+            }
+            p += 3;
+        }
+        p += (s4 - s2) * 3;
+    }
+    op_spr_free(0x3060);
+    f20 /= (float)(d0 * d1);
+    w->work.attenuation = f20;
+    w->work.intensity *= f20;
+}void pppKeLnsLpTCon(ScriptWork *base, T6_PrEnt *ctx);
+void pppKeLnsLpTCon2(ScriptWork *base, T6_PrEnt *ctx);
+void pppKeLnsLpTDes(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsAttachOt_Update(ScriptWork *base, ParticleAttachMessage *msg, T6_PrEnt *ctx);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E278);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E318);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E338);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E358);
+
+
+
+void KeLnsAttachOt_Draw(void *context, int index, int frame) {
+    ParticleAttachEmitter *o = context;
+    ParticleAttachDraw req;
+
+    req.work = &o->work;
+    req.color.word = o->color.word;
+    req.scale = o->scale;
+    req.matrix = g_pppScreenMatrix;
+    req.axisScale = o->axisScale;
+    KeLnsAttach_Draw(&req, 4);
+}void KeLnsAttachOt_Con(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsAttachOt_Des(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsLineOt_Update(ScriptWork *base, ParticleLineMessage *msg, T6_PrEnt *ctx);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E488);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E4D8);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E4F8);
+
+
+
+void KeLnsLineOt_Draw(void *context, int index, int frame) {
+    ParticleLineEmitter *o = context;
+    ParticleLineDraw req;
+
+    req.slot = &o->slot;
+    req.length = o->length;
+    req.color.word = o->color.word;
+    req.scale = o->scale;
+    req.matrix = g_pppScreenMatrix;
+    req.axisScale = o->axisScale;
+    KeLnsLine_Draw(&req, 4);
+}void KeLnsLineOt_Con(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsLineOt_Des(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsStretchOt_Update(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E640);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E698);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E6B8);
+
+
+
+void KeLnsStretchOt_Draw(void *context, int index, int frame)
+{
+    ParticleTimedEmitter *o = context;
+    ParticleTimedDraw req;
+
+    req.work = &o->draw.work;
+    req.color.word = o->draw.color.word;
+    req.duration = o->duration;
+    req.mode = o->fade;
+    req.scale = o->draw.scale;
+    req.matrix = g_pppScreenMatrix;
+    req.axisScale = o->draw.axisScale;
+    KeLnsStretch_Draw(&req, 4);
+}void KeLnsStretchOt_Con(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsStretchOt_Des(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsScaleOt_Update(ScriptWork *base, ParticleTimedMessage *msg, T6_PrEnt *ctx);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E828);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E878);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E898);
+
+
+
+void KeLnsScaleOt_Draw(void *context, int index, int frame)
+{
+    ParticleAxisEmitter *o = context;
+    ParticleTimedDraw req;
+
+    req.work = &o->draw.work;
+    req.color.word = o->draw.color.word;
+    req.scale = o->draw.scale;
+    req.duration = o->duration;
+    req.mode = o->mode;
+    req.matrix = g_pppScreenMatrix;
+    req.axisScale = o->draw.axisScale;
+    KeLnsScale_Draw(&req, 4);
+}void KeLnsScaleOt_Con(ScriptWork *base, T6_PrEnt *ctx);
+void KeLnsScaleOt_Des(ScriptWork *base, T6_PrEnt *ctx);
+
+
+typedef struct ParticleLensDeltaKey {
+    s32 frameTime;
+    float angularDelta;
+    float rangeDelta;
+} ParticleLensDeltaKey;
+
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028E9F8);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028EA48);
+
+void KeLnsLens_DeltaStep(ScriptWork *base, ParticleLensDeltaKey *msg, T6_PrEnt *ctx)
+{
+    ParticleLensWork *w;
+    ParticleLensDelta *d;
+
+    if (g_pppUpdatePaused == 0) {
+        d = SLOT_WORK(ParticleLensDelta, base, ctx, 0);
+        w = SLOT_WORK(ParticleLensWork, base, ctx, 1);
+        if (base->frameTime == msg->frameTime) {
+            d->angularDelta += msg->angularDelta;
+            d->rangeDelta += msg->rangeDelta;
+            if (base->frameTime == 0) {
+                return;
+            }
+        }
+        w->direction.angularLimit += d->angularDelta;
+        w->range += d->rangeDelta;
+    }
+}void KeLnsLens_DeltaCon(ScriptWork *base, T6_PrEnt *ctx);
+
+
+/* A missing target uses the shared scratch address as a sentinel. */
+#define PARTICLE_NO_TARGET ((void *)&g_KeLensDummy)
+
+#define PARTICLE_BIND_TARGET(dst, ref) \
+    ((dst) = ((ref)->classIndex != SCRIPT_CLASS_NONE) ? scriptWorkRef(ref) : PARTICLE_NO_TARGET)
+
+typedef struct {
+    float blend;
+    Vec4 *target;
+} ParticleHomingWork;
+
+typedef union {
+    Vec4 vector;
+    float f[4];
+    u64 d[2];
+} Vec4U;
+
+void sceVu0Normalize(void *dst, void *src);
+void sceVu0InterVector(void *dst, void *a, void *b, float t);
+int KeVu0RndI(void);
+
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028EAF0);
+
+void pppKeHmgEff(ScriptWork *base, const ParticleHomingKey *msg, T6_PrEnt *ctx)
+{
+    Vec4U toward;
+    Vec4U sum;
+    Vec4U direction;
+    ParticleHomingWork *w = SLOT_WORK(ParticleHomingWork, base, ctx, 2);
+
+    if (base->frameTime == msg->frameTime) {
+        w->blend = msg->blend;
+        PARTICLE_BIND_TARGET(w->target, &msg->target);
+        if (base->frameTime == 0) {
+            return;
+        }
+    }
+    if (g_pppUpdatePaused == 0 && w->target != PARTICLE_NO_TARGET) {
+        Vec4 *position = SLOT_WORK(Vec4, base, ctx, 0);
+        Vec4 *velocity = SLOT_WORK(Vec4, base, ctx, 1);
+        float speed;
+
+        sceVu0SubVector(&toward.vector, w->target, position);
+        sceVu0Normalize(&toward.vector, &toward.vector);
+        sceVu0CopyVector(&direction.vector, velocity);
+        speed = KeVu0VecLen(&direction.vector);
+        sceVu0Normalize(&direction.vector, &direction.vector);
+        sceVu0AddVector(&sum.vector, &direction.vector, &toward.vector);
+        if (sum.d[0] == 0 && sum.d[1] == 0) {
+            toward.f[KeVu0RndI() % 3] += 0.05f;
+        }
+        sceVu0InterVector(&toward.vector, &toward.vector, &direction.vector, w->blend);
+        sceVu0Normalize(&toward.vector, &toward.vector);
+        sceVu0ScaleVector(&toward.vector, &toward.vector, speed);
+        KeVu0CopyVecXYZ(velocity, &toward.vector);
+    }
+}void pppKeHmgEffCon(void);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028ECD0);
+
+
+
+void pppKeGrvTgt(ScriptWork *base, const ParticlePullFieldKey *msg, T6_PrEnt *ctx) {
+    ParticlePullField *w;
+
+    if (base->frameTime == msg->frameTime) {
+        w = SLOT_WORK(ParticlePullField, base, ctx, 1);
+        w->radius = msg->radius;
+        w->center = SLOT_WORK(Vec4, base, ctx, 0);
+        w->strength = msg->strength;
+    }
+}void pppKeGrvTgtCon(ScriptWork *base, T6_PrEnt *ctx);
+
+
+typedef struct {
+    ParticlePullField *field;
+} ParticlePullWork;
+
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028ED28);
+
+void pppKeGrvEff(ScriptWork *base, const ParticlePullKey *msg, T6_PrEnt *ctx)
+{
+    Vec4 delta;
+    ParticlePullWork *wk = SLOT_WORK(ParticlePullWork, base, ctx, 2);
+    s32 frame = base->frameTime;
+
+    if (frame == msg->frameTime) {
+        PARTICLE_BIND_TARGET(wk->field, &msg->target);
+        if (frame == 0) {
+            return;
+        }
+    }
+    if (g_pppUpdatePaused == 0) {
+        ParticlePullField *tgt = wk->field;
+        if (tgt != PARTICLE_NO_TARGET) {
+            Vec4 *position = SLOT_WORK(Vec4, base, ctx, 0);
+            Vec4 *velocity = SLOT_WORK(Vec4, base, ctx, 1);
+            float len;
+
+            sceVu0SubVector(&delta, tgt->center, position);
+            len = KeVu0VecLen(&delta);
+            sceVu0Normalize(&delta, &delta);
+            if (len < tgt->radius) {
+                sceVu0ScaleVector(&delta, &delta, (1.0f - len / tgt->radius) * tgt->strength);
+                KeVu0AddVecXYZ(velocity, velocity, &delta);
+            }
+        }
+    }
+}void pppKeGrvEffCon(void);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028EE80);
+
+
+
+void pppKeHitBall(ScriptWork *base, const ParticleSphereKey *msg, T6_PrEnt *ctx) {
+    ParticleSphere *w;
+
+    if (base->frameTime == msg->frameTime) {
+        w = SLOT_WORK(ParticleSphere, base, ctx, 1);
+        w->center = SLOT_WORK(Vec4, base, ctx, 0);
+        w->radius = msg->radius;
+    }
+}void pppKeHitBallCon(void);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028EED0);
+
+
+
+void pppKeHitBornStep(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
+{
+    u8 *flags = SLOT_WORK(u8, base, ctx, 2);
+    ParticleHit *w;
+    T6_PrCls *e;
+    ScriptWork *m;
+    char *dst;
+    Vec4 *src;
+
+    if (*flags & PARTICLE_SPAWN_DONE) {
+        return;
+    }
+    if (base->frameTime == msg->frameTime) {
+        if (msg->option != 0) {
+            *flags |= PARTICLE_SPAWN_AT_SOURCE;
+        } else {
+            *flags &= ~PARTICLE_SPAWN_AT_SOURCE;
+        }
+    }
+    if (g_pppUpdatePaused == 0) {
+        w = SLOT_WORK(ParticleHit, base, ctx, 1);
+        if ((w->flags & PARTICLE_HIT_FOUND) && msg->target.classIndex != SCRIPT_CLASS_NONE) {
+            e = SCRIPT_WORK_CLASS(&msg->target);
+            if (e == 0) {
+                m = 0;
+            } else {
+                m = pppCreatePObject(ppvMng, e);
+                if (m == 0) {
+                    return;
+                }
+                m->user = base;
+            }
+            src = SLOT_WORK(Vec4, base, ctx, 0);
+            dst = SCRIPT_WORK_FIELD(m, &msg->target);
+            if (!(*flags & PARTICLE_SPAWN_AT_SOURCE)) {
+                *flags |= PARTICLE_SPAWN_DONE;
+                KeVu0CopyVecXYZ(dst, &w->position);
+            } else {
+                KeVu0CopyVecXYZ(dst, src);
+            }
+        }
+    }
+}void pppKeHitBornCon(ScriptWork *base, T6_PrEnt *ctx);
+void pppKeHitChkPxB(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028F020);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028F038);
+
+
+
+void pppKeHitChkPxBCon(ScriptWork *base, T6_PrEnt *ctx)
+{
+    ParticleHit *w = SLOT_WORK(ParticleHit, base, ctx, 2);
+
+    w->position.w = 1.0f;
+    w->flags = 0;
+}
+
+void pppKeDrct(ScriptWork *base, const ParticlePositionMessage *msg, T6_PrEnt *ctx) {
+    Vec4 *position;
+
+    if (base->frameTime == msg->frameTime) {
+        position = SLOT_WORK(Vec4, base, ctx, 0);
+        position->x = msg->x;
+        position->y = msg->y;
+        position->z = msg->z;
+    }
+}
+
+void pppKeDrctCon(ScriptWork *base, T6_PrEnt *ctx)
+{
+    SLOT_WORK(Vec4, base, ctx, 0)->w = 1.0f;
+}
+
+typedef struct IVec4 {
+    int x, y, z, w;
+} __attribute__((aligned(8))) IVec4;
+
+typedef struct ParticleRotationWork {
+    u8 pad0[0x40];
+    Qword rotation[4];
+    IVec4 previous;
+} ParticleRotationWork;
+
+extern u_long128 g_KeMatTranslateRowIdentity;
+
+void pppKeMatSN(ScriptWork *base, const void *unused, T6_PrEnt *ctx);
+void pppKeMatSNCon(ScriptWork *base, T6_PrEnt *ctx);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028F2B0);
+INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppLens", func_0028F358);
+
+
+
+void pppKeParMatR(ScriptWork *o)
+{
+    ScriptWork *p = o->user;
+    float rot[4][4];
+    Vec4 pos;
+
+    sceVu0Normalize(rot[0], &p->matrix[0]);
+    sceVu0Normalize(rot[1], &p->matrix[1]);
+    sceVu0Normalize(rot[2], &p->matrix[2]);
+    sceVu0ApplyMatrix(&pos, p->matrix, &o->position.vector);
+    sceVu0MulMatrix(o->matrix, rot, o->matrix);
+    sceVu0CopyVector(&o->position.vector, &pos);
+}
+
+void FlushCache(s32 mode);
+
+void pppKeTkFadeDraw(ScriptWork *base, ParticleClutKey *key, T6_PrEnt *ctx)
+{
+    Vec4 delta;
+    Vec4 color;
+    GsLoadImage image;
+    ParticleFadeWork *w = SLOT_WORK(ParticleFadeWork, base, ctx, 0);
+    ParticleClutBuffer *buf;
+    T6_LtRes *res;
+    u32 startColor, endColor;
+    int n;
+    int i;
+    u32 *p;
+    float span;
+    u64 tex0;
+
+    if (g_pppUpdatePaused == 0) {
+        w->velocity += w->acceleration;
+        w->value += w->velocity;
+        if (base->frameTime == key->triggerTime) {
+            w->value += key->delta.value;
+            w->velocity += key->delta.velocity;
+            w->acceleration += key->delta.acceleration;
+        }
+    }
+    if (key->resIdx == 0xFFFF) {
+        return;
+    }
+    buf = op_spr_alloc(sizeof(*buf));
+    n = (int)w->value;
+    startColor = key->startColor;
+    endColor = key->endColor;
+    {
+        u_long128 *to = buf->steps.quad, *from = g_KeMdlClutSteps.quad;
+
+        *to++ = *from++;
+        *to = *from;
+    }
+    res = &g_PppCurrentHeapMgr->res[key->resIdx];
+    tex0 = ((s64)res->tex0Hi << 32) | res->tex0Lo;
+    if (n < 0) {
+        if (n < -PARTICLE_CLUT_COUNT) {
+            n = -PARTICLE_CLUT_COUNT;
+        }
+        n += PARTICLE_CLUT_COUNT;
+        p = &buf->colors[(n & (PARTICLE_CLUT_COUNT - PARTICLE_CLUT_BLOCK)) + g_KeMdlClutBlockOfs[n & (PARTICLE_CLUT_BLOCK - 1)]];
+        for (i = n; i < PARTICLE_CLUT_COUNT; i++) {
+            *p = startColor;
+            p += buf->steps.step[i & (PARTICLE_CLUT_BLOCK - 1)];
+        }
+        span = n;
+        i = 0;
+        p = buf->colors;
+    } else {
+        if (n >= PARTICLE_CLUT_COUNT) {
+            n = PARTICLE_CLUT_COUNT - 1;
+        }
+        p = buf->colors;
+        for (i = 0; i < n; i++) {
+            *p = endColor;
+            p += buf->steps.step[i & (PARTICLE_CLUT_BLOCK - 1)];
+        }
+        span = (float)PARTICLE_CLUT_COUNT - n;
+        n = PARTICLE_CLUT_COUNT;
+    }
+    color.x = (s32)(endColor & 0xFF);
+    color.y = (s32)((endColor >> 8) & 0xFF);
+    color.z = (s32)((endColor >> 16) & 0xFF);
+    color.w = (s32)((endColor >> 24) & 0xFF);
+    delta.x = (s32)(startColor & 0xFF);
+    delta.y = (s32)((startColor >> 8) & 0xFF);
+    delta.z = (s32)((startColor >> 16) & 0xFF);
+    delta.w = (s32)((startColor >> 24) & 0xFF);
+    sceVu0SubVector(&delta, &delta, &color);
+    sceVu0DivVector(&delta, &delta, span);
+    for (; i < n; i++) {
+        *p = ((u32)color.w << 24) | ((u32)color.z << 16) | ((u32)color.y << 8) | (u32)color.x;
+        sceVu0AddVector(&color, &color, &delta);
+        p += buf->steps.step[i & (PARTICLE_CLUT_BLOCK - 1)];
+    }
+    sceGsSetDefLoadImage(&image, ((V2Tex0 *)&tex0)->cbp, 4, ((V2Tex0 *)&tex0)->cpsm, 0, 0, 16, 16);
+    FlushCache(0);
+    sceGsExecLoadImage(&image, buf);
+    sceGsSyncPath(0, 0);
+    op_spr_free(sizeof(*buf));
+}
+
+#ifndef FFX_PARTIAL_EE
+/* Reset just the translation row of the rotation matrix to (0,0,0,1). */
+u_long128 g_KeMatTranslateRowIdentity PAL_DATA("ke_translate_identity") =
+    U128(3F80000000000000, 0000000000000000);
+#endif

@@ -1,0 +1,26 @@
+#include "common.h"
+
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DF8F0);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFA00);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFB10);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFBB8);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFCB8);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFD30);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFD38);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFDC0);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFEA0);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFEA8);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFEB0);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFEB8);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFF58);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFF60);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFF78);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFF88);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001DFF90);
+INCLUDE_RODATA("build/ee_asm/chunks/chunk_092/rodata", jtbl_0048BB30);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001E11F8);
+INCLUDE_RODATA("build/ee_asm/chunks/chunk_092/rodata", jtbl_0048C340);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001E25A0);
+INCLUDE_RODATA("build/ee_asm/chunks/chunk_092/rodata", jtbl_0048CB50);
+INCLUDE_ASM("build/ee_asm/chunks/chunk_092", func_001E26A0);
+INCLUDE_RODATA("build/ee_asm/chunks/chunk_092/rodata", jtbl_0048CB80);

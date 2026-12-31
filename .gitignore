@@ -1,0 +1,23 @@
+.venv/
+baserom/
+build/
+asm/
+assets/
+tools/cc/ee-gcc2.9-991111-01/
+tools/cc/ee-gcc2.96/
+tools/cc/iop-gcc2.8.1/
+tools/cc/iop-gcc2.95.2-102/
+*.iso
+*.elf
+__pycache__/
+build.ninja
+.ninja_log
+LOCAL_NOTES.md
+external/
+
+# Object files (compiled drafts never belong in the repo)
+*.o
+
+# Scratch drafts stay local; finished code lives in src/
+/wip/
+.dehack_*

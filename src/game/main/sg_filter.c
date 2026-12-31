@@ -1,0 +1,547 @@
+/* tu_025 0x117d78-0x1194e0: low; ~Sg (config/tu_map.tsv) */
+/* Full-screen effects and frame setup of the main loop (sg_main.c). Sg_DrawFilter draws the active effects: flash,
+ * fade to or from black or white, a color blended over the picture or subtracted from it, blur with the last picture,
+ * and a blur behind a chosen depth. The Acc functions keep a copy of the picture in a second buffer and blend it in.
+ * The rest sets the GS frame, scissor and clear at the start of each frame and for each screen. */
+#define g_SgAccClearMode _hdr_g_SgAccClearMode
+#define g_SgAccClearR _hdr_g_SgAccClearR
+#define g_SgAccClearG _hdr_g_SgAccClearG
+#define g_SgAccClearB _hdr_g_SgAccClearB
+#include "common.h"
+#include "ffx/gs_psm.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/chr_gs_packet.h"
+#undef g_SgAccClearMode
+#undef g_SgAccClearR
+#undef g_SgAccClearG
+#undef g_SgAccClearB
+
+typedef struct {
+    u64 tbp0 : 14; u64 tbw : 6; u64 psm : 6; u64 tw : 4; u64 th : 4; u64 tcc : 1; u64 tfx : 2;
+    u64 cbp : 14; u64 cpsm : 4; u64 csm : 1; u64 csa : 5; u64 cld : 3;
+} GsTex0;
+
+typedef u32 u128 __attribute__((mode(TI)));
+
+typedef union {
+    u128 q;
+    struct {
+        union {
+            GsTex0 tex0;
+            u64 raw;
+        } u;
+        s64 addr;
+    } s;
+} GsTex0Pkt;
+
+GsAdEntry *Sg_GsGet(void);
+void Sg_GsInc(void);
+void Sg_GsTexHokan(int a);
+void Sg_GsALPHA(int a, int b, int c, int d, int e);
+void Sg_GsUV(int x, int y);
+void Sg_GsUV2(int x, int y);
+void Sg_GsTEXFLUSH(void);
+void Sg_GsXYZF2V(int x, int y, int z);
+void Sg_GsTEST(int a, int b, int c, int d, int e, int f, int g, int h);
+void Sg_DrawFilterDispQuad(int a);
+void yiGetBackColor(int *v);
+extern s32 g_SgDebugFillY;
+extern s8 g_SgDrawTargetPrev;
+extern s8 g_SgAccClearMode;
+extern s8 g_SgAccClearR;
+extern s8 g_SgAccClearG;
+extern s8 g_SgAccClearB;
+
+void Sg_Flash(int frames, int red, int green, int blue)
+{
+    g_SgFlashCmd.kind = 6;
+    g_SgFilterActiveMask |= 4;
+    g_SgFlashCmd.counter = frames;
+    g_SgFlashCmd.value.duration = frames;
+    g_SgFlashCmd.r = red;
+    g_SgFlashCmd.g = green;
+    g_SgFlashCmd.b = blue;
+}
+
+void Sg_Fade_Common(int frames, int fadeIn, int white)
+{
+    FxSlot *s = &g_SgFxSlots[4];
+
+    g_SgFilterActiveMask |= 0x10;
+    if (fadeIn) {
+        s->kind = white ? 4 : 2;
+    } else {
+        s->kind = white ? 5 : 3;
+    }
+    s->counter = frames;
+    s->value.duration = frames;
+    s->b = 0xFF;
+    s->g = 0xFF;
+    s->r = 0xFF;
+}void Sg_FadeOutW(int v);
+void Sg_FadeOut(int v);
+void Sg_FadeInW(int v);
+void Sg_FadeIn(int v);
+s16 Sg_GetBlur(void);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121CE0);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121CF0);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121D00);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121D10);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121D20);
+
+
+
+void Sg_Blur(int alpha)
+{
+    g_SgBlurCmd.kind = 1;
+    g_SgFilterActiveMask |= 2;
+    if (alpha) {
+        g_SgBlurCmd.value.alpha = alpha;
+        g_SgBlurCmd.counter = 1;
+    } else {
+        g_SgBlurCmd.counter = 0;
+        g_SgBlurCmd.value.alpha = 0;
+    }
+}s16 Sg_AccGetAlpha(void);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121D70);
+
+
+
+void Sg_AccSetAlpha(int alpha, int frames)
+{
+    FxSlot *s = g_SgFxSlots;
+
+    s->kind = 0;
+    g_SgFilterActiveMask |= 1;
+    s->counter = frames;
+    if (frames != 0) {
+        s->target = alpha;
+        s->step = (s->value.alpha - s->target >= 0 ? s->value.alpha - s->target : s->target - s->value.alpha) / frames;
+        if (s->step == 0) {
+            s->step = 1;
+        }
+    } else {
+        s->value.alpha = alpha;
+    }
+    if (s->value.alpha != 0) {
+        if (s->counter == 0) {
+            s->counter = 1;
+        }
+    }
+}
+
+void Sg_FilterAdd(int red, int green, int blue, int alpha)
+{
+    FxSlot *s = (FxSlot *)&g_SgFilterCmd;
+
+    s->kind = 7;
+    g_SgFilterActiveMask |= 8;
+    if (alpha != 0) {
+        s->counter = 1;
+        s->g = green;
+        s->b = blue;
+        s->value.alpha = alpha;
+        s->r = red;
+    } else {
+        s->counter = 0;
+    }
+}
+
+void Sg_FilterSub(int red, int green, int blue, int alpha)
+{
+    Sg_FilterAdd(red, green, blue, alpha);
+    g_SgFilterCmd = 8;
+}void Sg_FlashReset(void);
+int Sg_FilterReset(void);
+void Sg_FadeReset(void);
+s16 Sg_FadeGetCounter(void);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121EA0);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121EB0);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121EC0);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121ED0);
+
+
+
+void Sg_DrawFilterFill(FxSlot *s, int v)
+{
+    Sg_GsRGBAQ(s->r, s->g, s->b, v);
+    Sg_GsPRIM(0x46);
+    Sg_GsXYZF2(0, 0);
+    Sg_GsXYZF2(g_SgScreenWidth, g_SgScreenHeight);
+}s32 Sg_EnFocus(s32 v);
+s32 Sg_GetFocusEnable(void);
+s32 Sg_GetFocus(s32 i);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121F30);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121F48);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00121F58);
+
+
+
+int Sg_SetFocus(s32 i, s32 v)
+{
+    g_SgFocusTable[i] = v;
+    if (v != 0) {
+        g_SgFocusMask |= 1 << v;
+        Sg_EnFocus(1);
+    } else {
+        g_SgFocusMask &= ~1;
+    }
+    NO_RESULT;
+}
+
+void Sg_ToggleEnableFocus(void)
+{
+    g_SgFocusEnable = (g_SgFocusEnable + 1) & 1;
+    if (g_SgFocusEnable) {
+        Sg_SetFocus(0, Sg_GetFocus(0));
+        Sg_SetFocus(1, Sg_GetFocus(1));
+    }
+}
+
+void Sg_FocusReset(void)
+{
+    Sg_SetFocus(0, 0x10000);
+    Sg_SetFocus(1, 0x20000);
+    Sg_EnFocus(0);
+}
+
+void Sg_InitFilter(void)
+{
+    CALL_bzero_INT(g_SgFxSlots, sizeof(g_SgFxSlots));
+    g_SgFilterActiveMask = 0;
+    g_SgFocusMask = 0;
+    Sg_FocusReset();
+}void Sg_DrawFilterDispQuad(int alpha);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122090);
+
+
+
+void Sg_DrawFilterQuad(int z)
+{
+    GsTex0Pkt *p;
+
+    Sg_GsTEXFLUSH();
+    p = (GsTex0Pkt *)Sg_GsGet();
+    p->s.u.tex0.tbp0 = (u32)g_SgVramAddrDraw >> 6;
+    p->s.u.tex0.tbw = 8;
+    p->s.u.tex0.psm = SCE_GS_PSMCT24;
+    p->s.u.tex0.tw = 9;
+    p->s.u.tex0.th = 9;
+    p->s.u.tex0.tcc = 0;
+    p->s.u.tex0.tfx = 1;
+    p->s.addr = 6;
+    Sg_GsInc();
+    Sg_GsTexHokan(1);
+    Sg_GsALPHA(0, 1, 2, 1, 0x40);
+    Sg_GsRGBAQ(0xFF, 0, 0, 0);
+    Sg_GsPRIM(0x156);
+    Sg_GsUV(2, 2);
+    Sg_GsXYZF2V(0, 0, z);
+    Sg_GsUV2(0x200, 0x1A0);
+    Sg_GsXYZF2V(0x1FE, 0x19E, z);
+}void Sg_DrawFilter(void);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122388);
+INCLUDE_RODATA("build/ee_asm/game/main/sg_filter/rodata", jtbl_00484640);
+
+
+
+void Sg_DebugFill(s32 color)
+{
+    s32 nextY;
+
+    Sg_GsSetPacket(0);
+    Sg_GsStart();
+    Sg_GsFRAME(0, 0);
+    Sg_GsSCISSOR(0, 0x200, 0, 0x340);
+    Sg_GsTEST(1, 1, 0, 0, 0, 0, 1, 1);
+    Sg_GsPRIM(6);
+    if (color == -1) {
+        Sg_GsRGBAQ(0, 0, 0, 0);
+        Sg_GsXYZF2(0, 0);
+        Sg_GsXYZF2(0x200, 0x340);
+    } else {
+        Sg_GsRGBAQ((color & 2) ? 0xFF : 0, (color & 4) ? 0xFF : 0, (color & 1) ? 0xFF : 0, 0);
+        Sg_GsXYZF2(0, g_SgDebugFillY);
+        Sg_GsXYZF2(0x200, g_SgDebugFillY + 4);
+        if (color & 0xF0) {
+            color >>= 4;
+            Sg_GsRGBAQ((color & 2) ? 0xFF : 0, (color & 4) ? 0xFF : 0, (color & 1) ? 0xFF : 0, 0);
+            Sg_GsXYZF2(0, g_SgDebugFillY);
+            Sg_GsXYZF2(0x100, g_SgDebugFillY + 4);
+        }
+    }
+    nextY = g_SgDebugFillY + 6;
+    g_SgDebugFillY = nextY;
+    if (nextY >= 0xDD) {
+        g_SgDebugFillY = 0;
+    }
+    Sg_GsEnd();
+}void Sg_AccRequestCurrent(int unused);
+void Sg_AccSetDrawMap(int v);
+void Sg_AccSetDrawChr(int v);
+void Sg_AccEnableBG(int v);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122970);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122980);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122990);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_001229A0);
+
+
+
+void Sg_AccDrawAlphaQuad(int a)
+{
+    GsTex0Pkt *p;
+
+    Sg_GsTEXFLUSH();
+    p = (GsTex0Pkt *)Sg_GsGet();
+    p->s.u.tex0.tbp0 = 0x1A00;
+    p->s.u.tex0.tbw = 8;
+    p->s.u.tex0.psm = SCE_GS_PSMCT16S;
+    p->s.u.tex0.tw = 9;
+    p->s.u.tex0.th = 9;
+    p->s.u.tex0.tcc = 0;
+    p->s.u.tex0.tfx = 1;
+    p->s.addr = 6;
+    Sg_GsInc();
+    Sg_GsTexHokan(0);
+    Sg_GsALPHA(0, 1, 2, 1, a);
+    Sg_GsPRIM(0x156);
+    Sg_GsUV(0, 0);
+    Sg_GsXYZF2(0, 0);
+    Sg_GsUV2(0x200, 0x1A0);
+    Sg_GsXYZF2(0x200, 0x1A0);
+}
+
+int sg_AccSetCurrent(void)
+{
+    if (g_SgAccCurrentRequest != 0) {
+        GsTex0Pkt *p;
+
+        Sg_GsSetPacket(g_SgDrawEnvPacket);
+        Sg_GsStart();
+        Sg_GsFRAME_16(0xD0, 0);
+        Sg_GsTEXFLUSH();
+        p = (GsTex0Pkt *)Sg_GsGet();
+        p->s.u.raw = 0;
+        p->s.u.tex0.tbp0 = (u32)g_SgVramAddrDraw >> 6;
+        p->s.u.tex0.tbw = 8;
+        p->s.u.tex0.psm = SCE_GS_PSMCT24;
+        p->s.u.tex0.tw = 9;
+        p->s.u.tex0.th = 9;
+        p->s.u.tex0.tcc = 0;
+        p->s.u.tex0.tfx = 1;
+        p->s.addr = 6;
+        Sg_GsInc();
+        Sg_GsTexHokan(0);
+        Sg_GsPRIM(0x116);
+        Sg_GsUV(0, 0);
+        Sg_GsXYZF2(0, 0);
+        Sg_GsUV2(0x200, 0x1A0);
+        Sg_GsXYZF2(0x200, 0x1A0);
+        Sg_GsFRAME((u32)g_SgVramAddrDraw >> 11, 0);
+        g_SgAccCurrentRequest = 0;
+        Sg_GsEnd();
+    }
+    NO_RESULT;
+}
+
+void Sg_DrawSetFrame(void)
+{
+    switch (g_SgDrawTarget) {
+    case 0:
+        Sg_GsFRAME((s32)((u32)g_SgVramAddrDraw >> 0xB), 0);
+        Sg_GsFRAME2((s32)((u32)g_SgVramAddrDraw >> 0xB), 0);
+        break;
+    case 1:
+        Sg_GsFRAME_16(0xD0, 0);
+        Sg_GsFRAME2_16(0xD0, 0);
+        break;
+    case 2:
+        Sg_GsFRAME_16(((s32)g_SgDrawTargetAddr / 2048), 0);
+        Sg_GsFRAME2_16(((s32)g_SgDrawTargetAddr / 2048), 0);
+        break;
+    }
+}
+
+
+void Sg_AccSetFrameChr(void)
+{
+    GsDmaPkt *buffer;
+
+    buffer = Sg_GetSpadPtr();
+    if (g_SgAccDrawChrEnable != 0)
+    {
+        Sg_GsSetPacket(buffer);
+        Sg_GsStartVIF();
+        if (g_SgAccDrawChrEnable != 0)
+        {
+            Sg_GsFRAME_16(0xD0, 0);
+            Sg_GsFRAME2_16(0xD0, 0);
+        }
+        else
+        {
+            Sg_DrawSetFrame();
+        }
+        SendSpadToMFIFO(Sg_GsEnd2());
+    }
+}
+
+void Sg_AccDrawBG(void)
+{
+    Sg_GsSetPacket(Sg_GetSpadPtr());
+    Sg_GsStartVIF();
+    if (g_SgAccBgEnable) {
+        Sg_GsFRAME_16(0xD0, 0);
+        Sg_GsFRAME2_16(0xD0, 0);
+    } else {
+        Sg_DrawSetFrame();
+    }
+    SendSpadToMFIFO(Sg_GsEnd2());
+}
+
+int Sg_AccSetFrameMap(void)
+{
+    GsDmaPkt *buffer;
+
+    buffer = Sg_GetSpadPtr();
+    if (g_SgAccDrawMapEnable != 0)
+    {
+        Sg_GsSetPacket(buffer);
+        Sg_GsStartVIF();
+        Sg_GsTEST(0, 0, 0, 0, 0, 0, 1, 1);
+        Sg_GsZBUF(1);
+        Sg_AccDrawAlphaQuad(0x80);
+        Sg_GsZBUF(0);
+        SendSpadToMFIFO(Sg_GsEnd2());
+    }
+    NO_RESULT;
+}void Sg_AccSetClear(int a, int b, int c, int d);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122EA0);
+
+
+
+void Sg_AccInit(void)
+{
+    Sg_AccSetAlpha(0, 0);
+    Sg_AccSetDrawMap(0);
+    Sg_AccRequestCurrent(0);
+    Sg_AccSetDrawChr(0);
+    Sg_AccEnableBG(0);
+    Sg_AccSetClear(0, 0, 0, 0);
+}s32 Sg_DrawGetBase(void);
+s32 Sg_VramGetAddrZ(void);
+s32 Sg_VramGetAddrDisp(void);
+s32 Sg_VramGetAddrDraw(void);
+void Sg_DrawSetClearIgnore(s8 v);
+void Sg_DrawSetClearIgnoreZ(s8 v);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122F18);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122F28);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122F38);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122F48);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122F58);
+INCLUDE_ASM("build/ee_asm/game/main/sg_filter", func_00122F68);
+
+
+
+void Sg_DrawSetEnvironmentInit(void)
+{
+    s32 col[4];
+
+    g_SgVramAddrDraw = (g_SgFrameCount & 1) ? 0 : 0x34000;
+    g_SgVramAddrDisp = (g_SgFrameCount & 1) ? 0x34000 : 0;
+    if (g_SgClearIgnoreZFlag != 0) {
+        g_SgDrawTargetPrev = -1;
+        g_SgClearIgnoreZFlag = 0;
+    } else {
+        g_SgDrawTargetPrev = 0;
+    }
+    yiGetBackColor(col);
+    Sg_GsSetPacket(g_SgDrawEnvPacket);
+    Sg_GsStart();
+    Sg_GsDIMX();
+    Sg_GsDTHE(0);
+    Sg_GsFRAME((s32)((u32)g_SgVramAddrDraw >> 0xB), 0);
+    Sg_GsXYOFFSET(0, 0);
+    Sg_GsSCISSOR(0, g_SgScreenWidth, 0, g_SgScreenHeight);
+    Sg_GsZBUF(0);
+    Sg_GsFRAME2((s32)((u32)g_SgVramAddrDraw >> 0xB), 0);
+    Sg_GsXYOFFSET2(0, 0);
+    Sg_GsSCISSOR2(0, g_SgScreenWidth, 0, g_SgScreenHeight);
+    Sg_GsZBUF2(0);
+    if (g_SgClearIgnoreCount == 0) {
+        Sg_GsTEST2(0, 0, 0, 0, 0, 0, 1, 1);
+        Sg_GsPRIM(0x206);
+        Sg_GsRGBAQ(col[0], col[1], col[2], 0);
+        Sg_GsXYZF2(0, 0);
+        Sg_GsXYZF2(g_SgScreenWidth, g_SgScreenHeight);
+        if (g_SgAccClearMode != 0) {
+            if (g_SgAccClearMode == 2) {
+                Sg_GsRGBAQ(g_SgAccClearR, g_SgAccClearG, g_SgAccClearB, 0);
+            }
+            Sg_GsFRAME2_16(0xD0, 0);
+            Sg_GsXYZF2(0, 0);
+            Sg_GsXYZF2(g_SgScreenWidth, g_SgScreenHeight);
+        }
+    } else {
+        g_SgClearIgnoreCount = g_SgClearIgnoreCount - 1;
+    }
+    Sg_GsEnd();
+    Sg_GsSync();
+    sceGsSyncPath(0, 0);
+}
+
+s32 Sg_DrawSetEnvironmentInitMovie(void)
+{
+    s32 pad[4];
+
+    g_SgVramAddrDraw = (g_SgFrameCount & 1) ? 0 : (g_SgScreenWidth * g_SgScreenHeight);
+    Sg_GsSetPacket(g_SgDrawEnvPacket);
+    Sg_GsStart();
+    Sg_GsFRAME((u32)g_SgVramAddrDraw >> 0xB, 0);
+    Sg_GsXYOFFSET(0, 0);
+    Sg_GsSCISSOR(0, g_SgScreenWidth, 0, g_SgScreenHeight);
+    Sg_GsZBUF(1);
+    Sg_GsFRAME2((u32)g_SgVramAddrDraw >> 0xB, 0);
+    Sg_GsXYOFFSET2(0, 0);
+    Sg_GsSCISSOR2(0, g_SgScreenWidth, 0, g_SgScreenHeight);
+    Sg_GsZBUF2(1);
+    Sg_GsEnd();
+    Sg_GsSync();
+    return sceGsSyncPath(0, 0);
+}
+
+void Sg_DrawSetEnvironment(int screen)
+{
+    s32 x;
+    s32 y;
+    s32 width;
+    s32 height;
+    s32 pad[4];
+    GsDmaPkt *packet;
+    s8 target;
+
+    packet = Sg_GetSpadPtr();
+    g_SgDrawTarget = MsGetScreenData(&x, &y, &width, &height, &g_SgDrawTargetAddr);
+    width += 1;
+    height += 1;
+    Sg_GsSetPacket(packet);
+    Sg_GsStartVIF();
+    target = g_SgDrawTarget;
+    Sg_DrawSetFrame();
+    if (target != g_SgDrawTargetPrev) {
+        Sg_GsXYOFFSET2(0, 0);
+        Sg_GsSCISSOR2(0, 0x200, 0, 0x1A1);
+        Sg_GsTEST2(1, 0, 0, 2, 0, 0, 1, 1);
+        Sg_GsPRIM(0x206);
+        Sg_GsXYZF2(x, y);
+        Sg_GsXYZF2(x + width, y + height);
+    }
+    g_SgDrawTargetPrev = target;
+    Sg_GsXYOFFSET2(x, y);
+    Sg_GsSCISSOR2(x, x + width, y, y + height);
+    Sg_GsXYOFFSET(x, y);
+    Sg_GsSCISSOR(x, x + width, y, y + height);
+    SendSpadToMFIFO(Sg_GsEnd2());
+}

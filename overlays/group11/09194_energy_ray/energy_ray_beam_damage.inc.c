@@ -1,0 +1,72 @@
+/* One function shared by containers 09194, 09647: the includer defines energy_ray_beam_damage_task and declares the globals. */
+#include "shared/particle/beam/energy_ray_beam.h"
+
+/* The type of the beam; 09647 names the short one. */
+#ifndef SHARED_BEAM
+#define SHARED_BEAM EnergyRayLongBeam
+#endif
+
+/* Every 0.1 s one hit: particles where the ray touched something, and the damage number after the fifth. */
+void energy_ray_beam_damage_task(EgoTaskCall *call)
+{
+    SHARED_BEAM *beam = call->context;
+
+    if (g_update_paused != 0) {
+        return;
+    }
+    if (beam->hits != 0) {
+        beam->laser.gapOpacity -= 0.04f;
+        if (beam->laser.gapOpacity < 0.0f) {
+            beam->laser.gapOpacity = 0.0f;
+        }
+    }
+    if (beam->damageState != 1) {
+        return;
+    }
+    beam->damageTime += (1.0f / 30.0f);
+    if (beam->damageTime >= beam->nextHitTime) {
+        if (beam->hits >= 5) {
+            MsSetDamage(g_caster_id, -5, 0);
+        }
+        if (beam->emitter.samples[beam->hits][3] > 0.0f) {
+            ego_vec_init(&beam->hitPos[beam->hits], &g_scene_root);
+            sceVu0CopyVector(&beam->hitPos[beam->hits].v, beam->emitter.samples[beam->hits]);
+            beam->hitPos[beam->hits].v.w = 1.0f;
+
+            ego_vec_init(&beam->hitScale[beam->hits], &g_scene_root);
+            beam->hitScale[beam->hits].v.x = 1.0f;
+            beam->hitScale[beam->hits].v.y = 1.0f;
+            beam->hitScale[beam->hits].v.z = 1.0f;
+
+            if (g_target_model_kind == 1) {
+                beam->hitScale[beam->hits].v.w = (frnd() - 1.0f) * 0.4f + 0.2f;
+                ego_std_mat_init(&beam->hitMats[beam->hits], &g_scene_root, &g_root_mat,
+                                 &beam->hitPos[beam->hits], &g_root_rot, &beam->hitScale[beam->hits]);
+                ego_part_init(&beam->hitParts[beam->hits], &g_effect_root, &beam->hitMats[beam->hits],
+                              g_particle_cfg, &g_particle_heap_mgr, 4);
+            } else {
+                beam->hitPos[beam->hits].v.y -= 1.0f;
+                beam->hitScale[beam->hits].v.w = (frnd() - 1.0f) * 0.2f + 0.1f;
+                ego_std_mat_init(&beam->hitMats[beam->hits], &g_scene_root, &g_root_mat,
+                                 &beam->hitPos[beam->hits], &g_root_rot, &beam->hitScale[beam->hits]);
+                ego_part_init(&beam->hitParts[beam->hits], &g_effect_root, &beam->hitMats[beam->hits],
+                              g_particle_cfg, &g_particle_heap_mgr, 1);
+            }
+        }
+
+        if (beam->hits == 0) {
+            ego_se_init((EgoSe *)g_hit_ses, &g_scene_root, &g_root_mat, &g_target_center,
+                        g_effect_oef2, 3);
+            ego_se_start((EgoSe *)g_hit_ses, 0);
+            ego_se_init((EgoSe *)g_hit_ses + 1, &g_scene_root, &g_root_mat, &g_target_center,
+                        g_effect_oef2, 4);
+            ego_se_start((EgoSe *)g_hit_ses + 1, 0);
+        }
+
+        beam->hits++;
+        if (beam->hits >= BEAM_HITS) {
+            ego_task_unlink(call->task);
+        }
+        beam->nextHitTime += 0.1f;
+    }
+}
